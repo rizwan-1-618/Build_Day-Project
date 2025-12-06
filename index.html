@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speech Dictionary</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 31px,
+                    #e8d5c4 31px,
+                    #e8d5c4 32px
+                ),
+                linear-gradient(90deg, #f5e6d3 1px, transparent 1px);
+            background-size: 100% 32px, 32px 100%;
+            background-color: #faf6f0;
+            min-height: 100vh;
+            padding: 0;
+            margin: 0;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 80px;
+            width: 3px;
+            height: 100%;
+            background: #e8b4b8;
+            z-index: 1;
+        }
+
+        .pen {
+            position: absolute;
+            width: 120px;
+            height: 12px;
+            background: #2c5f8d;
+            border-radius: 6px;
+            z-index: 2;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .pen::before {
+            content: '';
+            position: absolute;
+            right: -15px;
+            top: 0;
+            width: 0;
+            height: 0;
+            border-left: 15px solid #2c5f8d;
+            border-top: 6px solid transparent;
+            border-bottom: 6px solid transparent;
+        }
+
+        .pen::after {
+            content: '';
+            position: absolute;
+            right: -18px;
+            top: 3px;
+            width: 0;
+            height: 0;
+            border-left: 6px solid #1a1a1a;
+            border-top: 3px solid transparent;
+            border-bottom: 3px solid transparent;
+        }
+
+        .pen1 { top: 8%; left: 10%; transform: rotate(-25deg); }
+        .pen2 { top: 75%; right: 8%; transform: rotate(140deg); background: #c44569; }
+        .pen2::before { border-left-color: #c44569; }
+
+        .pencil {
+            position: absolute;
+            width: 140px;
+            height: 14px;
+            background: linear-gradient(to right, #f4a261 0%, #f4a261 75%, #e76f51 75%);
+            border-radius: 7px;
+            z-index: 2;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .pencil::before {
+            content: '';
+            position: absolute;
+            right: -16px;
+            top: 0;
+            width: 0;
+            height: 0;
+            border-left: 16px solid #e76f51;
+            border-top: 7px solid transparent;
+            border-bottom: 7px solid transparent;
+        }
+
+        .pencil::after {
+            content: '';
+            position: absolute;
+            right: -20px;
+            top: 4px;
+            width: 0;
+            height: 0;
+            border-left: 6px solid #1a1a1a;
+            border-top: 3px solid transparent;
+            border-bottom: 3px solid transparent;
+        }
+
+        .pencil1 { top: 15%; right: 15%; transform: rotate(45deg); }
+        .pencil2 { top: 60%; left: 5%; transform: rotate(-15deg); background: linear-gradient(to right, #2a9d8f 0%, #2a9d8f 75%, #264653 75%); }
+        .pencil2::before { border-left-color: #264653; }
+
+        .eraser {
+            position: absolute;
+            width: 60px;
+            height: 25px;
+            background: #e63946;
+            border-radius: 3px;
+            z-index: 2;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .eraser::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: #f1faee;
+            border-radius: 0 0 3px 3px;
+        }
+
+        .eraser1 { top: 85%; left: 20%; transform: rotate(-12deg); }
+        .eraser2 { top: 20%; left: 50%; transform: rotate(25deg); background: #457b9d; }
+
+        .container {
+            background: rgba(250, 246, 240, 0.95);
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 60px 100px 60px 120px;
+            min-height: 100vh;
+            position: relative;
+            z-index: 3;
+            box-shadow: 0 0 50px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 42px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #555;
+            margin-bottom: 50px;
+            font-size: 18px;
+            font-style: italic;
+        }
+
+        .mic-button {
+            width: 90px;
+            height: 90px;
+            background: #c44569;
+            border: 4px solid #2c3e50;
+            border-radius: 50%;
+            color: white;
+            font-size: 45px;
+            cursor: pointer;
+            display: block;
+            margin: 0 auto 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+
+        .mic-button:hover {
+            transform: scale(1.05);
+            background: #a83a56;
+        }
+
+        .mic-button.listening {
+            background: #e76f51;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .status {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 18px;
+            min-height: 24px;
+            font-weight: bold;
+        }
+
+        .text-box {
+            background: white;
+            border: 3px solid #2c3e50;
+            border-radius: 0;
+            padding: 25px;
+            min-height: 80px;
+            font-size: 26px;
+            text-align: center;
+            margin-bottom: 25px;
+            color: #2c3e50;
+            font-family: 'Courier New', monospace;
+            box-shadow: 3px 3px 0px rgba(44, 62, 80, 0.2);
+            line-height: 1.8;
+        }
+
+        .text-box.empty {
+            color: #95a5a6;
+            font-style: italic;
+        }
+
+        .clear-button {
+            background: #2a9d8f;
+            border: 3px solid #2c3e50;
+            padding: 14px 35px;
+            border-radius: 0;
+            font-size: 18px;
+            cursor: pointer;
+            display: block;
+            margin: 0 auto;
+            color: white;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            box-shadow: 3px 3px 0px rgba(44, 62, 80, 0.3);
+            transition: transform 0.1s;
+        }
+
+        .clear-button:hover {
+            transform: translate(1px, 1px);
+            box-shadow: 2px 2px 0px rgba(44, 62, 80, 0.3);
+        }
+
+        .definition-box {
+            background: #fff9e6;
+            border: 3px solid #2c3e50;
+            border-radius: 0;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: 4px 4px 0px rgba(44, 62, 80, 0.2);
+        }
+
+        .word-title {
+            font-size: 32px;
+            color: #2c5f8d;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-decoration: underline;
+            text-decoration-color: #e8b4b8;
+            text-decoration-thickness: 3px;
+        }
+
+        .meaning-text {
+            font-size: 20px;
+            color: #2c3e50;
+            line-height: 1.8;
+            font-family: 'Courier New', monospace;
+        }
+
+        .not-found {
+            background: #ffe5e5;
+            border: 3px solid #c44569;
+            border-radius: 0;
+            padding: 25px;
+            margin-top: 30px;
+            text-align: center;
+            box-shadow: 4px 4px 0px rgba(196, 69, 105, 0.2);
+        }
+
+        .not-found-title {
+            font-size: 24px;
+            color: #c44569;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            font-size: 20px;
+            color: #2c5f8d;
+            margin-top: 30px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="pen pen1"></div>
+    <div class="pen pen2"></div>
+    <div class="pencil pencil1"></div>
+    <div class="pencil pencil2"></div>
+    <div class="eraser eraser1"></div>
+    <div class="eraser eraser2"></div>
+
+    <div class="container">
+        <h1>Speech Dictionary</h1>
+        <p class="subtitle">Click the mic and speak a word!</p>
+
+        <button class="mic-button" id="micBtn">🎤</button>
+        <div class="status" id="status">Click microphone to start</div>
+
+        <div class="text-box empty" id="textBox">
+            Speak and your words appear here...
+        </div>
+
+        <button class="clear-button" id="clearBtn">Clear</button>
+
+        <div id="definitionArea"></div>
+    </div>
+
+    <script>
+        const micBtn = document.getElementById('micBtn');
+        const status = document.getElementById('status');
+        const textBox = document.getElementById('textBox');
+        const definitionArea = document.getElementById('definitionArea');
+        const clearBtn = document.getElementById('clearBtn');
+
+        let recognition;
+        let isListening = false;
+
+        if ('webkitSpeechRecognition' in window) {
+            recognition = new webkitSpeechRecognition();
+            recognition.lang = 'en-US';
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            recognition.maxAlternatives = 3;
+
+            recognition.onstart = function() {
+                isListening = true;
+                micBtn.classList.add('listening');
+                status.textContent = 'Listening... Speak now!';
+                textBox.textContent = '';
+                textBox.classList.remove('empty');
+            };
+
+            recognition.onresult = function(event) {
+                let interimTranscript = '';
+                let finalTranscript = '';
+
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript + ' ';
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+
+                textBox.textContent = finalTranscript || interimTranscript;
+
+                if (finalTranscript) {
+                    const word = finalTranscript.trim().split(' ')[0].toLowerCase();
+                    if (word) {
+                        lookupWord(word);
+                    }
+                }
+            };
+
+            recognition.onend = function() {
+                isListening = false;
+                micBtn.classList.remove('listening');
+                status.textContent = 'Click microphone to start';
+            };
+
+            recognition.onerror = function(event) {
+                status.textContent = 'Error: Please try again';
+                micBtn.classList.remove('listening');
+            };
+        } else {
+            status.textContent = 'Sorry, your browser does not support speech recognition';
+            micBtn.disabled = true;
+        }
+
+        micBtn.addEventListener('click', function() {
+            if (isListening) {
+                recognition.stop();
+            } else {
+                recognition.start();
+            }
+        });
+
+        clearBtn.addEventListener('click', function() {
+            textBox.textContent = 'Speak and your words appear here...';
+            textBox.classList.add('empty');
+            definitionArea.innerHTML = '';
+        });
+
+        function lookupWord(word) {
+            definitionArea.innerHTML = '<div class="loading">Looking up word...</div>';
+
+            fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Not found');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    showDefinition(data[0]);
+                })
+                .catch(error => {
+                    showNotFound(word);
+                });
+        }
+
+        function showDefinition(data) {
+            const meaning = data.meanings[0].definitions[0].definition;
+            
+            definitionArea.innerHTML = `
+                <div class="definition-box">
+                    <div class="word-title">${data.word}</div>
+                    <div class="meaning-text">${meaning}</div>
+                </div>
+            `;
+        }
+
+        function showNotFound(word) {
+            definitionArea.innerHTML = `
+                <div class="not-found">
+                    <div class="not-found-title">Word not found</div>
+                    <p>"${word}" is not in the dictionary. Try another word!</p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
